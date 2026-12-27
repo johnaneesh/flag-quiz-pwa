@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag Quiz</title>
+<style>
+:root{
+  --blue:#2563eb;
+  --blue-light:#3b82f6;
+  --blue-dark:#1d4ed8;
+  --text:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --good:#16a34a;
+  --bad:#dc2626;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; min-height:100vh; display:flex; justify-content:center; align-items:flex-start;
+  padding:22px 16px;
+  background:radial-gradient(circle at 50% 0%, #e0f2fe, #f1f5f9 55%, #e2e8f0);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);
+}
+.card{
+  width:100%; max-width:520px; background:#fff; border:1px solid var(--line);
+  border-radius:24px; padding:24px 22px; box-shadow:0 20px 50px rgba(15,23,42,.12);
+  margin:auto;
+}
+h1{margin:0 0 6px; font-size:1.55rem; text-align:center; letter-spacing:-.02em;}
+p.sub{margin:0 0 22px; text-align:center; color:var(--muted); font-size:.9rem;}
+.label{
+  font-size:.76rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 10px; font-weight:700;
+}
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;}
+.mode-btn{
+  padding:13px 8px; border-radius:14px; border:2px solid var(--line); background:#f8fafc;
+  color:#334155; font-size:.92rem; font-weight:700; cursor:pointer; transition:.15s;
+}
+.mode-btn:hover{border-color:#93c5fd; background:#eff6ff;}
+.mode-btn.active{
+  border-color:var(--blue-light); background:#eff6ff; color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);
+}
+.mode-note{
+  font-size:.82rem; color:var(--muted); text-align:center; margin:0 0 18px; min-height:20px;
+}
+.regions{display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin-bottom:18px;}
+.region-btn{
+  padding:13px 8px; border-radius:13px; border:2px solid var(--line); background:#f8fafc;
+  color:#334155; font-size:.9rem; font-weight:700; cursor:pointer; transition:.15s;
+}
+.region-btn:hover{border-color:#93c5fd; background:#eff6ff;}
+.region-btn.active{
+  border-color:var(--blue-light); background:#eff6ff; color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);
+}
+.region-btn.wide{grid-column:1/-1;}
+.counts{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:22px;}
+.chip{
+  padding:11px 6px; border-radius:11px; border:2px solid var(--line); background:#f8fafc;
+  color:var(--muted); font-size:.88rem; font-weight:800; cursor:pointer; transition:.15s;
+}
+.chip:hover{border-color:#93c5fd; color:var(--blue);}
+.chip.active{
+  border-color:var(--blue-light); background:#eff6ff; color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);
+}
+.start-btn{
+  width:100%; padding:15px; border:none; border-radius:14px; cursor:pointer;
+  font-weight:800; font-size:1rem; color:#fff;
+  background:linear-gradient(135deg,var(--blue-light),var(--blue));
+  box-shadow:0 4px 0 var(--blue-dark), 0 8px 20px rgba(37,99,235,.28);
+  transition:transform .08s, box-shadow .08s, filter .15s;
+}
+.start-btn:hover{filter:brightness(1.05);}
+.start-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--blue-dark);}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-bottom:12px; flex-wrap:wrap;
+}
+.back-btn{
+  border:1px solid var(--line); background:#f8fafc; color:var(--blue); font-weight:700;
+  font-size:.85rem; padding:8px 12px; border-radius:999px; cursor:pointer; transition:.15s;
+}
+.back-btn:hover{background:#eff6ff; border-color:#bfdbfe;}
+.top-center{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.95rem; color:#334155;}
+.top-right{display:flex; align-items:center; gap:8px;}
+.hearts{display:inline-flex; gap:2px; font-size:1.08rem; line-height:1;}
+.heart.full{color:#ef4444;}
+.heart.lost{color:#cbd5e1;}
+.streak{
+  font-weight:800; font-size:.9rem; color:#ea580c; background:#fff7ed;
+  padding:6px 9px; border-radius:999px; border:1px solid #fed7aa;
+}
+.hint-pill{
+  border:1px solid #fde68a; background:#fffbeb; color:#b45309; font-weight:800;
+  font-size:.86rem; padding:7px 10px; border-radius:999px; cursor:pointer; transition:.15s;
+}
+.hint-pill:hover:not(:disabled){background:#fef3c7;}
+.hint-pill:disabled{opacity:.45; cursor:default;}
+.progress-track{
+  height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-bottom:18px;
+}
+.progress-fill{
+  height:100%; width:0; background:linear-gradient(90deg,#38bdf8,var(--blue));
+  border-radius:99px; transition:width .3s ease;
+}
+.flagbox{
+  display:flex; align-items:center; justify-content:center; height:180px;
+  background:#f8fafc; border-radius:16px; border:1px solid var(--line);
+  margin-bottom:16px; padding:14px;
+}
+.flagbox img{
+  max-width:100%; max-height:100%; border-radius:8px; display:block;
+  box-shadow:0 8px 20px rgba(15,23,42,.14);
+}
+.prompt{
+  margin:0 0 14px; font-size:1.12rem; text-align:center; font-weight:800;
+  color:var(--text); letter-spacing:-.01em;
+}
+.options{display:grid; gap:10px;}
+.option{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  padding:13px 15px; border-radius:13px; border:2px solid var(--line); background:#f8fafc;
+  color:var(--text); font-size:.94rem; font-weight:700; cursor:pointer; transition:.15s;
+}
+.option:hover:not(:disabled){background:#eff6ff; border-color:#93c5fd;}
+.option:disabled{cursor:default;}
+.option .num{
+  flex:0 0 24px; height:24px; border-radius:7px; background:var(--line);
+  color:#475569; display:grid; place-items:center; font-size:.75rem; font-weight:800;
+}
+.option.correct{background:#dcfce7; border-color:#22c55e; color:#166534;}
+.option.correct .num{background:#bbf7d0; color:#166534;}
+.option.wrong{background:#fee2e2; border-color:#ef4444; color:#991b1b;}
+.option.wrong .num{background:#fecaca; color:#991b1b;}
+/* SPELLING */
+.slots{
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:9px 8px; min-height:62px; margin:4px 0 20px; overflow:visible;
+}
+.word-group{
+  display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:center;
+  margin:0 3px; max-width:100%;
+}
+.slot{
+  position:relative; overflow:visible;
+  width:46px; height:56px; border-radius:12px; border:2px solid #cbd5e1; background:#fff;
+  display:grid; place-items:center; font-size:1.55rem; font-weight:800; color:var(--text);
+  transition:border-color .15s, background .15s, box-shadow .15s; user-select:none;
+}
+.slot.active{
+  border-color:var(--blue-light);
+  outline:3px solid rgba(59,130,246,.5);
+  outline-offset:2px;
+  animation:slotPulse 1.2s infinite;
+}
+.slot.filled{cursor:pointer; background:#f8fafc; border-color:#94a3b8;}
+.slot.correct{border-color:#22c55e; background:#dcfce7; color:#15803d; animation:none; outline:none;}
+.slot.wrong{
+  border-color:#ef4444; background:#fee2e2; color:#b91c1c;
+  box-shadow:0 0 0 3px rgba(239,68,68,.18);
+}
+.slot.shake{animation:slotShake .36s;}
+@keyframes slotShake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-5px);}
+  75%{transform:translateX(5px);}
+}
+@keyframes slotPulse{
+  0%,100%{outline-color:rgba(59,130,246,.28);}
+  50%{outline-color:rgba(59,130,246,.95);}
+}
+.slot .splash{
+  position:absolute; inset:-8px; border-radius:18px;
+  background:radial-gradient(circle, rgba(239,68,68,.95) 0%, rgba(239,68,68,.55) 42%, rgba(239,68,68,0) 74%);
+  pointer-events:none; opacity:0; transform:scale(.55);
+  animation:redSplash .55s ease-out forwards;
+  z-index:3; will-change:transform, opacity;
+}
+@keyframes redSplash{
+  0%{opacity:.95; transform:scale(.55);}
+  100%{opacity:0; transform:scale(1.9);}
+}
+.slots.dense .slot{width:36px; height:44px; font-size:1.2rem; border-radius:10px;}
+.slots.dense2 .slot{width:30px; height:38px; font-size:1rem; border-radius:9px;}
+.tiles{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:16px;}
+.tile{
+  width:52px; height:58px; border-radius:14px; border:none; cursor:pointer;
+  background:linear-gradient(180deg,var(--blue-light),var(--blue));
+  color:#fff; font-weight:800; font-size:1.4rem;
+  box-shadow:0 4px 0 var(--blue-dark), 0 6px 12px rgba(37,99,235,.3);
+  transition:transform .08s, box-shadow .08s, opacity .15s; user-select:none;
+}
+.tile:hover:not(:disabled){filter:brightness(1.07);}
+.tile:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--blue-dark);}
+.tile.used, .tile:disabled{
+  opacity:.22; transform:scale(.92); box-shadow:none; cursor:default; pointer-events:none;
+}
+.tile.flash-bad{opacity:1; animation:tileBad .36s;}
+@keyframes tileBad{
+  0%,100%{box-shadow:0 4px 0 var(--blue-dark), 0 6px 12px rgba(37,99,235,.3);}
+  40%{background:#ef4444; box-shadow:0 0 0 4px rgba(239,68,68,.8), 0 4px 0 #b91c1c;}
+}
+.tiles.dense .tile{width:42px; height:48px; font-size:1.12rem; border-radius:12px;}
+.tiles.dense2 .tile{width:34px; height:40px; font-size:.95rem; border-radius:10px;}
+.spell-controls{display:flex; justify-content:center; gap:10px; margin-bottom:4px;}
+.ctrl-btn{
+  border:1px solid var(--line); background:#f8fafc; color:#475569; font-weight:700;
+  font-size:.82rem; padding:8px 14px; border-radius:999px; cursor:pointer; transition:.15s;
+}
+.ctrl-btn:hover:not(:disabled){background:#eff6ff; border-color:#bfdbfe; color:var(--blue);}
+.ctrl-btn:disabled{opacity:.4; cursor:default;}
+.feedback{
+  min-height:24px; text-align:center; margin-top:14px; font-size:.92rem; font-weight:700;
+}
+.feedback.good{color:var(--good);}
+.feedback.bad{color:var(--bad);}
+.shake{animation:shake .45s;}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-6px);}
+  40%{transform:translateX(6px);}
+  60%{transform:translateX(-4px);}
+  80%{transform:translateX(4px);}
+}
+.hidden{display:none !important;}
+.endscore{
+  font-size:3.2rem; font-weight:900; text-align:center; margin:12px 0 0;
+  color:var(--blue); line-height:1;
+}
+.endmsg{text-align:center; color:var(--muted); margin:8px 0 4px; font-size:.95rem; font-weight:600;}
+.endstreak{text-align:center; color:#ea580c; margin:0 0 22px; font-size:.88rem; font-weight:700;}
+.end-actions{display:grid; gap:10px;}
+.again{
+  width:100%; padding:14px; border:none; border-radius:14px; cursor:pointer;
+  font-weight:800; font-size:.95rem; color:#fff;
+  background:linear-gradient(135deg,var(--blue-light),var(--blue));
+  box-shadow:0 4px 0 var(--blue-dark), 0 8px 18px rgba(37,99,235,.25);
+  transition:transform .08s, box-shadow .08s;
+}
+.again:hover{filter:brightness(1.05);}
+.again:active{transform:translateY(3px); box-shadow:0 1px 0 var(--blue-dark);}
+.settings-btn{
+  width:100%; padding:12px; border-radius:14px; border:2px solid var(--line);
+  background:#f8fafc; color:#334155; font-weight:700; font-size:.9rem; cursor:pointer;
+  transition:.15s;
+}
+.settings-btn:hover{border-color:#93c5fd; background:#eff6ff;}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- SETUP -->
+  <section id="setup">
+    <h1>🌍 Flag Quiz</h1>
+    <p class="sub">Test your flags — multiple choice or spelling.</p>
+
+    <p class="label">Game mode</p>
+    <div class="modes">
+      <button class="mode-btn active" data-mode="mcq" type="button">✅ Multiple choice</button>
+      <button class="mode-btn" data-mode="spell" type="button">🔤 Spelling</button>
+    </div>
+    <p class="mode-note" id="modeNote">Pick the correct country from four options.</p>
+
+    <p class="label">Region</p>
+    <div class="regions">
+      <button class="region-btn wide active" data-region="All" type="button">🌐 World (all flags)</button>
+      <button class="region-btn" data-region="Europe" type="button">🇪🇺 Europe</button>
+      <button class="region-btn" data-region="Asia" type="button">🌏 Asia</button>
+      <button class="region-btn" data-region="Africa" type="button">🌍 Africa</button>
+      <button class="region-btn" data-region="Americas" type="button">🌎 Americas</button>
+      <button class="region-btn" data-region="Oceania" type="button">🌊 Oceania</button>
+    </div>
+
+    <p class="label">Number of questions</p>
+    <div class="counts" id="counts">
+      <button class="chip active" data-count="10" type="button">10</button>
+      <button class="chip" data-count="20" type="button">20</button>
+      <button class="chip" data-count="30" type="button">30</button>
+      <button class="chip" data-count="0" type="button">All</button>
+    </div>
+
+    <button class="start-btn" id="startBtn" type="button">Start Quiz</button>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="hidden">
+    <div class="topbar">
+      <button class="back-btn" id="backBtn" type="button">‹ Back</button>
+      <div class="top-center">
+        <span class="hearts hidden" id="hearts"></span>
+        <span id="progressText">1 / 10</span>
+      </div>
+      <div class="top-right">
+        <span class="streak" id="streakText">🔥 0</span>
+        <button class="hint-pill hidden" id="hintPill" type="button">💡 10</button>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="flagbox"><img id="flag" alt="Flag to identify"></div>
+
+    <h2 class="prompt" id="prompt">Which country's flag is this?</h2>
+
+    <div id="mcqArea">
+      <div class="options" id="options"></div>
+    </div>
+
+    <div id="spellArea" class="hidden">
+      <div class="slots" id="slots"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="spell-controls">
+        <button class="ctrl-btn" id="backspaceBtn" type="button">⌫ Backspace</button>
+        <button class="ctrl-btn" id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="hidden">
+    <h1>Quiz complete</h1>
+    <p class="endscore" id="endScore"></p>
+    <p class="endmsg" id="endMsg"></p>
+    <p class="endstreak" id="endStreak"></p>
+    <div class="end-actions">
+      <button class="again" id="againBtn" type="button">Play again</button>
+      <button class="settings-btn" id="settingsBtn" type="button">Change settings</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+var RAW_LINES = [
+  'gb|United Kingdom|Europe',
+  'fr|France|Europe',
+  'de|Germany|Europe',
+  'it|Italy|Europe',
+  'es|Spain|Europe',
+  'pt|Portugal|Europe',
+  'nl|Netherlands|Europe',
+  'be|Belgium|Europe',
+  'ch|Switzerland|Europe',
+  'at|Austria|Europe',
+  'se|Sweden|Europe',
+  'no|Norway|Europe',
+  'dk|Denmark|Europe',
+  'fi|Finland|Europe',
+  'is|Iceland|Europe',
+  'ie|Ireland|Europe',
+  'pl|Poland|Europe',
+  'cz|Czechia|Europe',
+  'sk|Slovakia|Europe',
+  'hu|Hungary|Europe',
+  'ro|Romania|Europe',
+  'bg|Bulgaria|Europe',
+  'gr|Greece|Europe',
+  'hr|Croatia|Europe',
+  'rs|Serbia|Europe',
+  'si|Slovenia|Europe',
+  'ua|Ukraine|Europe',
+  'lt|Lithuania|Europe',
+  'lv|Latvia|Europe',
+  'ee|Estonia|Europe',
+  'al|Albania|Europe',
+  'mk|North Macedonia|Europe',
+  'ba|Bosnia and Herzegovina|Europe',
+  'me|Montenegro|Europe',
+  'lu|Luxembourg|Europe',
+  'mt|Malta|Europe',
+  'cy|Cyprus|Europe',
+  'md|Moldova|Europe',
+  'by|Belarus|Europe',
+  'ru|Russia|Europe',
+  'ad|Andorra|Europe',
+  'li|Liechtenstein|Europe',
+  'mc|Monaco|Europe',
+  'sm|San Marino|Europe',
+  'va|Vatican City|Europe',
+  'xk|Kosovo|Europe',
+  'tw|Taiwan|Asia',
+  'hk|Hong Kong|Asia',
+  'mo|Macau|Asia',
+  'cn|China|Asia',
+  'jp|Japan|Asia',
+  'kr|South Korea|Asia',
+  'kp|North Korea|Asia',
+  'in|India|Asia',
+  'id|Indonesia|Asia',
+  'pk|Pakistan|Asia',
+  'bd|Bangladesh|Asia',
+  'th|Thailand|Asia',
+  'vn|Vietnam|Asia',
+  'ph|Philippines|Asia',
+  'my|Malaysia|Asia',
+  'sg|Singapore|Asia',
+  'mm|Myanmar|Asia',
+  'kh|Cambodia|Asia',
+  'la|Laos|Asia',
+  'np|Nepal|Asia',
+  'lk|Sri Lanka|Asia',
+  'mn|Mongolia|Asia',
+  'kz|Kazakhstan|Asia',
+  'uz|Uzbekistan|Asia',
+  'kg|Kyrgyzstan|Asia',
+  'tm|Turkmenistan|Asia',
+  'tj|Tajikistan|Asia',
+  'af|Afghanistan|Asia',
+  'ir|Iran|Asia',
+  'iq|Iraq|Asia',
+  'sa|Saudi Arabia|Asia',
+  'ae|United Arab Emirates|Asia',
+  'qa|Qatar|Asia',
+  'kw|Kuwait|Asia',
+  'bh|Bahrain|Asia',
+  'om|Oman|Asia',
+  'jo|Jordan|Asia',
+  'lb|Lebanon|Asia',
+  'il|Israel|Asia',
+  'am|Armenia|Asia',
+  'az|Azerbaijan|Asia',
+  'ge|Georgia|Asia',
+  'bt|Bhutan|Asia',
+  'mv|Maldives|Asia',
+  'bn|Brunei|Asia',
+  'tl|Timor-Leste|Asia',
+  'sy|Syria|Asia',
+  'ye|Yemen|Asia',
+  'tr|Turkey|Asia',
+  'ps|Palestine|Asia',
+  'eg|Egypt|Africa',
+  'ng|Nigeria|Africa',
+  'ke|Kenya|Africa',
+  'za|South Africa|Africa',
+  'et|Ethiopia|Africa',
+  'gh|Ghana|Africa',
+  'tz|Tanzania|Africa',
+  'ug|Uganda|Africa',
+  'dz|Algeria|Africa',
+  'ma|Morocco|Africa',
+  'tn|Tunisia|Africa',
+  'ly|Libya|Africa',
+  'sd|Sudan|Africa',
+  'ss|South Sudan|Africa',
+  'sn|Senegal|Africa',
+  'ci|C\u00f4te d\'Ivoire|Africa',
+  'cm|Cameroon|Africa',
+  'ao|Angola|Africa',
+  'mz|Mozambique|Africa',
+  'zm|Zambia|Africa',
+  'zw|Zimbabwe|Africa',
+  'bw|Botswana|Africa',
+  'na|Namibia|Africa',
+  'mg|Madagascar|Africa',
+  'mu|Mauritius|Africa',
+  'rw|Rwanda|Africa',
+  'so|Somalia|Africa',
+  'ml|Mali|Africa',
+  'ne|Niger|Africa',
+  'td|Chad|Africa',
+  'mr|Mauritania|Africa',
+  'gm|Gambia|Africa',
+  'sl|Sierra Leone|Africa',
+  'lr|Liberia|Africa',
+  'tg|Togo|Africa',
+  'bj|Benin|Africa',
+  'bf|Burkina Faso|Africa',
+  'cv|Cabo Verde|Africa',
+  'ga|Gabon|Africa',
+  'cg|Congo|Africa',
+  'cd|DR Congo|Africa',
+  'cf|Central African Republic|Africa',
+  'dj|Djibouti|Africa',
+  'er|Eritrea|Africa',
+  'ls|Lesotho|Africa',
+  'sz|Eswatini|Africa',
+  'mw|Malawi|Africa',
+  'km|Comoros|Africa',
+  'sc|Seychelles|Africa',
+  'st|S\u00e3o Tom\u00e9 and Pr\u00edncipe|Africa',
+  'gq|Equatorial Guinea|Africa',
+  'gw|Guinea-Bissau|Africa',
+  'gn|Guinea|Africa',
+  'bi|Burundi|Africa',
+  'us|United States|Americas',
+  'ca|Canada|Americas',
+  'mx|Mexico|Americas',
+  'gl|Greenland|Americas',
+  'br|Brazil|Americas',
+  'ar|Argentina|Americas',
+  'cl|Chile|Americas',
+  'co|Colombia|Americas',
+  'pe|Peru|Americas',
+  've|Venezuela|Americas',
+  'ec|Ecuador|Americas',
+  'bo|Bolivia|Americas',
+  'py|Paraguay|Americas',
+  'uy|Uruguay|Americas',
+  'gy|Guyana|Americas',
+  'sr|Suriname|Americas',
+  'cu|Cuba|Americas',
+  'do|Dominican Republic|Americas',
+  'ht|Haiti|Americas',
+  'jm|Jamaica|Americas',
+  'tt|Trinidad and Tobago|Americas',
+  'bs|Bahamas|Americas',
+  'bb|Barbados|Americas',
+  'bz|Belize|Americas',
+  'gt|Guatemala|Americas',
+  'hn|Honduras|Americas',
+  'sv|El Salvador|Americas',
+  'ni|Nicaragua|Americas',
+  'cr|Costa Rica|Americas',
+  'pa|Panama|Americas',
+  'pr|Puerto Rico|Americas',
+  'ag|Antigua and Barbuda|Americas',
+  'dm|Dominica|Americas',
+  'gd|Grenada|Americas',
+  'kn|Saint Kitts and Nevis|Americas',
+  'lc|Saint Lucia|Americas',
+  'vc|Saint Vincent and the Grenadines|Americas',
+  'au|Australia|Oceania',
+  'nz|New Zealand|Oceania',
+  'fj|Fiji|Oceania',
+  'pg|Papua New Guinea|Oceania',
+  'sb|Solomon Islands|Oceania',
+  'vu|Vanuatu|Oceania',
+  'ws|Samoa|Oceania',
+  'to|Tonga|Oceania',
+  'ki|Kiribati|Oceania',
+  'nr|Nauru|Oceania',
+  'pw|Palau|Oceania',
+  'fm|Micronesia|Oceania',
+  'mh|Marshall Islands|Oceania',
+  'tv|Tuvalu|Oceania'
+];
+
+var COUNTRIES = RAW_LINES.map(function(line){
+  var p = line.split('|');
+  return { code: p[0], name: p[1], region: p[2] };
+});
+
+function byId(id){ return document.getElementById(id); }
+
+var mode = 'mcq';
+var selectedRegion = 'All';
+var selectedCount = 10;
+
+var queue = [];
+var idx = 0;
+var score = 0;
+var streak = 0;
+var bestStreak = 0;
+var hearts = 3;
+var hintsLeft = 10;
+var locked = false;
+var sessionId = 0;
+var current = null;
+
+var answerLetters = '';
+var slotState = [];
+var tileObjects = [];
+var tileEls = [];
+var slotEls = [];
+var activeSlotIndex = 0;
+
+function shuffle(arr){
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function show(screen){
+  ['setup','play','end'].forEach(function(s){
+    byId(s).classList.toggle('hidden', s !== screen);
+  });
+}
+
+document.querySelectorAll('.mode-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    mode = btn.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(function(b){
+      b.classList.toggle('active', b === btn);
+    });
+    byId('modeNote').textContent = mode === 'spell'
+      ? 'Spell the country name with the letter tiles — 3 hearts, 10 hints.'
+      : 'Pick the correct country from four options.';
+  });
+});
+
+document.querySelectorAll('.region-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    selectedRegion = btn.dataset.region;
+    document.querySelectorAll('.region-btn').forEach(function(b){
+      b.classList.toggle('active', b === btn);
+    });
+  });
+});
+
+document.querySelectorAll('.chip').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    selectedCount = Number(chip.dataset.count);
+    document.querySelectorAll('.chip').forEach(function(c){
+      c.classList.toggle('active', c === chip);
+    });
+  });
+});
+
+byId('startBtn').addEventListener('click', startGame);
+byId('againBtn').addEventListener('click', startGame);
+byId('settingsBtn').addEventListener('click', function(){ sessionId++; locked = true; show('setup'); });
+byId('backBtn').addEventListener('click', function(){ sessionId++; locked = true; show('setup'); });
+byId('hintPill').addEventListener('click', useHint);
+byId('backspaceBtn').addEventListener('click', backspace);
+byId('clearBtn').addEventListener('click', clearAllSlots);
+
+function startGame(){
+  sessionId++;
+  var pool = selectedRegion === 'All'
+    ? COUNTRIES.slice()
+    : COUNTRIES.filter(function(c){ return c.region === selectedRegion; });
+
+  var n = selectedCount === 0 ? pool.length : Math.min(selectedCount, pool.length);
+
+  queue = shuffle(pool.slice()).slice(0, n);
+  idx = 0;
+  score = 0;
+  streak = 0;
+  bestStreak = 0;
+  hearts = 3;
+  hintsLeft = 10;
+  locked = false;
+
+  show('play');
+  nextQuestion();
+}
+
+function nextQuestion(){
+  if (idx >= queue.length) return endGame(false);
+
+  locked = false;
+  current = queue[idx];
+
+  byId('feedback').textContent = '';
+  byId('feedback').className = 'feedback';
+
+  var img = byId('flag');
+  img.src = 'https://flagcdn.com/w640/' + current.code + '.png';
+  img.alt = 'Flag to identify';
+
+  updateTopbar();
+
+  if (mode === 'mcq'){
+    byId('mcqArea').classList.remove('hidden');
+    byId('spellArea').classList.add('hidden');
+    byId('prompt').textContent = "Which country's flag is this?";
+    renderMcqOptions();
+  } else {
+    byId('mcqArea').classList.add('hidden');
+    byId('spellArea').classList.remove('hidden');
+    byId('prompt').textContent = 'Spell the country name';
+    setupSpelling();
+  }
+}
+
+function renderMcqOptions(){
+  var correct = current;
+  var others = COUNTRIES.filter(function(c){ return c.code !== correct.code; });
+  var sameRegion = shuffle(others.filter(function(c){ return c.region === correct.region; }));
+  var otherRegion = shuffle(others.filter(function(c){ return c.region !== correct.region; }));
+  var distractors = sameRegion.concat(otherRegion).slice(0, 3);
+  var options = shuffle([correct].concat(distractors));
+
+  var box = byId('options');
+  box.innerHTML = '';
+  options.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'option';
+    b.dataset.code = c.code;
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + c.name + '</span>';
+    b.addEventListener('click', function(){ chooseMcq(b, c, correct); });
+    box.appendChild(b);
+  });
+}
+
+function chooseMcq(btn, country, correct){
+  if (locked) return;
+  locked = true;
+  var sid = sessionId;
+
+  var kids = byId('options').children;
+  for (var k = 0; k < kids.length; k++){
+    kids[k].disabled = true;
+    if (kids[k].dataset.code === correct.code) kids[k].classList.add('correct');
+  }
+
+  var fb = byId('feedback');
+  if (country.code === correct.code){
+    score++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    fb.textContent = '✅ Correct!';
+    fb.className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    fb.textContent = '❌ That was ' + correct.name;
+    fb.className = 'feedback bad';
+  }
+
+  updateTopbar();
+
+  setTimeout(function(){
+    if (sid !== sessionId) return;
+    idx++;
+    nextQuestion();
+  }, 1100);
+}
+
+function toSpellingWords(name){
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/['\u2019]/g, '')
+    .split(/[\s\-]+/)
+    .map(function(w){ return w.replace(/[^A-Z]/g, ''); })
+    .filter(Boolean);
+}
+
+function nextEmptySlot(from){
+  for (var i = from; i < slotState.length; i++){
+    if (slotState[i].tileId === null) return i;
+  }
+  return slotState.length;
+}
+
+function setupSpelling(){
+  var words = toSpellingWords(current.name);
+  answerLetters = words.join('');
+  var letters = answerLetters.split('');
+
+  slotState = letters.map(function(l){ return { expected: l, tileId: null }; });
+  activeSlotIndex = 0;
+
+  var slotsEl = byId('slots');
+  slotsEl.innerHTML = '';
+  slotsEl.classList.toggle('dense', letters.length > 14);
+  slotsEl.classList.toggle('dense2', letters.length > 20);
+  slotEls = [];
+
+  var globalIndex = 0;
+  words.forEach(function(word){
+    var group = document.createElement('div');
+    group.className = 'word-group';
+    for (var i = 0; i < word.length; i++){
+      var sIdx = globalIndex++;
+      var slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.index = sIdx;
+      (function(index){
+        slot.addEventListener('click', function(){ onSlotClick(index); });
+      })(sIdx);
+      group.appendChild(slot);
+      slotEls[sIdx] = slot;
+    }
+    slotsEl.appendChild(group);
+  });
+
+  var tileLetters = letters.slice();
+  if (letters.length > 1){
+    var guard = 0;
+    do {
+      shuffle(tileLetters);
+      guard++;
+    } while (tileLetters.join('') === answerLetters && guard < 20);
+  }
+
+  tileObjects = tileLetters.map(function(ch, i){ return { id: i, letter: ch, used: false }; });
+  var tilesEl = byId('tiles');
+  tilesEl.innerHTML = '';
+  tilesEl.classList.toggle('dense', letters.length > 14);
+  tilesEl.classList.toggle('dense2', letters.length > 20);
+  tileEls = [];
+
+  tileObjects.forEach(function(t){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.textContent = t.letter;
+    b.dataset.id = t.id;
+    (function(id){
+      b.addEventListener('click', function(){ onTileClick(id); });
+    })(t.id);
+    tilesEl.appendChild(b);
+    tileEls[t.id] = b;
+  });
+
+  byId('feedback').textContent = '';
+  byId('feedback').className = 'feedback';
+
+  updateSlotHighlight();
+  updateSpellControls();
+  updateTopbar();
+}
+
+function triggerRedSplash(slotEl){
+  if (!slotEl) return;
+  slotEl.classList.add('wrong');
+  slotEl.classList.add('shake');
+
+  var splash = document.createElement('span');
+  splash.className = 'splash';
+  slotEl.appendChild(splash);
+
+  setTimeout(function(){ splash.remove(); }, 600);
+  setTimeout(function(){ slotEl.classList.remove('shake'); }, 420);
+}
+
+function onTileClick(tileId){
+  if (locked) return;
+  var tile = tileObjects[tileId];
+  if (!tile || tile.used) return;
+
+  var targetIndex = activeSlotIndex;
+  if (targetIndex >= slotState.length){
+    for (var i = 0; i < slotState.length; i++){
+      if (slotState[i].tileId === null){ targetIndex = i; break; }
+    }
+    if (targetIndex >= slotState.length) return;
+  }
+
+  var existing = slotState[targetIndex].tileId;
+  if (existing !== null){
+    returnTile(existing);
+    slotState[targetIndex].tileId = null;
+  }
+
+  byId('feedback').textContent = '';
+  byId('feedback').className = 'feedback';
+
+  tile.used = true;
+  tileEls[tileId].classList.add('used');
+  tileEls[tileId].disabled = true;
+
+  slotState[targetIndex].tileId = tileId;
+  var slotEl = slotEls[targetIndex];
+  slotEl.textContent = tile.letter;
+  slotEl.classList.add('filled');
+  slotEl.classList.remove('correct', 'wrong');
+
+  var isCorrect = tile.letter === slotState[targetIndex].expected;
+
+  if (isCorrect){
+    activeSlotIndex = nextEmptySlot(targetIndex + 1);
+  } else {
+    triggerRedSplash(slotEl);
+    byId('feedback').textContent = '❌ Wrong letter — try again';
+    byId('feedback').className = 'feedback bad';
+
+    tileEls[tileId].classList.add('flash-bad');
+    setTimeout(function(){ tileEls[tileId].classList.remove('flash-bad'); }, 420);
+
+    activeSlotIndex = targetIndex;
+  }
+
+  updateSlotHighlight();
+
+  var allFilled = true;
+  for (var j = 0; j < slotState.length; j++){
+    if (slotState[j].tileId === null){ allFilled = false; break; }
+  }
+  if (allFilled) checkSpelling();
+}
+
+function returnTile(tileId){
+  var tile = tileObjects[tileId];
+  if (!tile) return;
+  tile.used = false;
+  var el = tileEls[tileId];
+  if (el){
+    el.classList.remove('used', 'flash-bad');
+    el.disabled = false;
+  }
+}
+
+function onSlotClick(index){
+  if (locked) return;
+
+  if (slotState[index].tileId !== null){
+    for (var j = slotState.length - 1; j >= index; j--){
+      var tid = slotState[j].tileId;
+      if (tid !== null){
+        returnTile(tid);
+        slotState[j].tileId = null;
+        var el = slotEls[j];
+        el.textContent = '';
+        el.classList.remove('filled', 'correct', 'wrong');
+      }
+    }
+    byId('feedback').textContent = '';
+    byId('feedback').className = 'feedback';
+  }
+
+  activeSlotIndex = index;
+  updateSlotHighlight();
+}
+
+function backspace(){
+  if (locked) return;
+  var last = -1;
+  for (var i = slotState.length - 1; i >= 0; i--){
+    if (slotState[i].tileId !== null){ last = i; break; }
+  }
+  if (last === -1) return;
+
+  var tid = slotState[last].tileId;
+  returnTile(tid);
+  slotState[last].tileId = null;
+
+  var el = slotEls[last];
+  el.textContent = '';
+  el.classList.remove('filled', 'correct', 'wrong');
+
+  activeSlotIndex = last;
+  byId('feedback').textContent = '';
+  byId('feedback').className = 'feedback';
+
+  updateSlotHighlight();
+}
+
+function resetSlots(){
+  for (var i = 0; i < slotState.length; i++){
+    var tid = slotState[i].tileId;
+    if (tid !== null){
+      returnTile(tid);
+      slotState[i].tileId = null;
+      var el = slotEls[i];
+      el.textContent = '';
+      el.classList.remove('filled', 'correct', 'wrong');
+    }
+  }
+  activeSlotIndex = 0;
+}
+
+function clearAllSlots(){
+  if (locked) return;
+  resetSlots();
+  byId('feedback').textContent = '';
+  byId('feedback').className = 'feedback';
+  updateSlotHighlight();
+}
+
+function useHint(){
+  if (locked || mode !== 'spell' || hintsLeft <= 0) return;
+
+  var targetIndex = -1;
+  for (var i = 0; i < slotState.length; i++){
+    if (slotState[i].tileId === null){ targetIndex = i; break; }
+  }
+  if (targetIndex === -1) return;
+
+  var needed = answerLetters[targetIndex];
+  var tile = null;
+  for (var j = 0; j < tileObjects.length; j++){
+    if (!tileObjects[j].used && tileObjects[j].letter === needed){ tile = tileObjects[j]; break; }
+  }
+
+  if (!tile){
+    byId('feedback').textContent = 'Clear a slot to free the letter "' + needed + '"';
+    byId('feedback').className = 'feedback bad';
+    return;
+  }
+
+  hintsLeft--;
+  tile.used = true;
+  tileEls[tile.id].classList.add('used');
+  tileEls[tile.id].disabled = true;
+
+  slotState[targetIndex].tileId = tile.id;
+  var slotEl = slotEls[targetIndex];
+  slotEl.textContent = tile.letter;
+  slotEl.classList.add('filled');
+  slotEl.classList.remove('correct', 'wrong');
+
+  activeSlotIndex = nextEmptySlot(targetIndex + 1);
+  updateTopbar();
+  updateSlotHighlight();
+
+  byId('feedback').textContent = '💡 Letter revealed';
+  byId('feedback').className = 'feedback';
+
+  var allFilled = true;
+  for (var k = 0; k < slotState.length; k++){
+    if (slotState[k].tileId === null){ allFilled = false; break; }
+  }
+  if (allFilled) checkSpelling();
+}
+
+function checkSpelling(){
+  locked = true;
+  updateSlotHighlight();
+
+  var chosenLetters = [];
+  for (var i = 0; i < slotState.length; i++){
+    chosenLetters.push(slotState[i].tileId === null ? '' : tileObjects[slotState[i].tileId].letter);
+  }
+  var chosen = chosenLetters.join('');
+  var sid = sessionId;
+
+  if (chosen === answerLetters){
+    slotEls.forEach(function(el){ el.classList.add('correct'); });
+    byId('feedback').textContent = "✅ Correct! It's " + current.name;
+    byId('feedback').className = 'feedback good';
+
+    score++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    updateTopbar();
+
+    setTimeout(function(){
+      if (sid !== sessionId) return;
+      idx++;
+      nextQuestion();
+    }, 1000);
+  } else {
+    slotEls.forEach(function(el, i2){
+      if (chosenLetters[i2] === slotState[i2].expected) el.classList.add('correct');
+      else el.classList.add('wrong');
+    });
+
+    byId('slots').classList.add('shake');
+
+    hearts = Math.max(0, hearts - 1);
+    streak = 0;
+    updateTopbar();
+
+    byId('feedback').textContent = hearts > 0
+      ? '❌ Not quite — try again!'
+      : '💔 Out of hearts!';
+    byId('feedback').className = 'feedback bad';
+
+    setTimeout(function(){
+      if (sid !== sessionId) return;
+      byId('slots').classList.remove('shake');
+
+      if (hearts <= 0){
+        endGame(true);
+      } else {
+        resetSlots();
+        locked = false;
+        byId('feedback').textContent = 'Try again';
+        byId('feedback').className = 'feedback';
+        updateSlotHighlight();
+        updateTopbar();
+      }
+    }, 900);
+  }
+}
+
+function updateSlotHighlight(){
+  slotEls.forEach(function(el){ if (el) el.classList.remove('active'); });
+  if (!locked && activeSlotIndex < slotEls.length && slotEls[activeSlotIndex]){
+    slotEls[activeSlotIndex].classList.add('active');
+  }
+  updateSpellControls();
+}
+
+function updateSpellControls(){
+  if (!byId('backspaceBtn')) return;
+  byId('backspaceBtn').disabled = locked || activeSlotIndex === 0;
+  byId('clearBtn').disabled = locked || activeSlotIndex === 0;
+
+  var hintDisabled = locked || hintsLeft <= 0 || activeSlotIndex >= slotState.length;
+  byId('hintPill').disabled = hintDisabled;
+  byId('hintPill').classList.toggle('disabled', hintDisabled);
+}
+
+function updateTopbar(){
+  byId('progressText').textContent = (idx + 1) + ' / ' + queue.length;
+  var pct = queue.length ? (idx / queue.length) * 100 : 0;
+  byId('progressFill').style.width = pct + '%';
+  byId('streakText').textContent = '🔥 ' + streak;
+
+  if (mode === 'spell'){
+    byId('hearts').classList.remove('hidden');
+    byId('hintPill').classList.remove('hidden');
+    var html = '';
+    for (var i = 0; i < 3; i++){
+      html += '<span class="heart ' + (i < hearts ? 'full' : 'lost') + '">♥</span>';
+    }
+    byId('hearts').innerHTML = html;
+    byId('hintPill').textContent = '💡 ' + hintsLeft;
+    updateSpellControls();
+  } else {
+    byId('hearts').classList.add('hidden');
+    byId('hintPill').classList.add('hidden');
+  }
+}
+
+function endGame(early){
+  sessionId++;
+  locked = true;
+
+  show('end');
+
+  var total = queue.length;
+  byId('endScore').textContent = score + ' / ' + total;
+
+  var pct = total ? score / total : 0;
+  var msg = '';
+
+  if (early){
+    msg = '💔 Out of hearts! You spelled ' + score + ' flag' + (score === 1 ? '' : 's') + ' correctly.';
+  } else if (pct === 1){
+    msg = '🏆 Perfect score! Flag master.';
+  } else if (pct >= 0.8){
+    msg = '🔥 Excellent work!';
+  } else if (pct >= 0.6){
+    msg = '👍 Nice — solid geography skills.';
+  } else if (pct >= 0.4){
+    msg = '🙂 Not bad, room to improve.';
+  } else {
+    msg = 'Keep practising — you’ll get there!';
+  }
+
+  byId('endMsg').textContent = msg;
+  byId('endStreak').textContent = 'Best streak: ' + bestStreak + ' 🔥';
+}
+
+document.addEventListener('keydown', function(e){
+  if (byId('play').classList.contains('hidden')) return;
+  if (locked) return;
+
+  if (mode === 'mcq'){
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 4){
+      var btn = byId('options').children[n - 1];
+      if (btn) btn.click();
+      e.preventDefault();
+    }
+  } else if (mode === 'spell'){
+    if (e.key === 'Backspace'){
+      e.preventDefault();
+      backspace();
+    } else if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
+      e.preventDefault();
+      var letter = e.key.toUpperCase();
+      var tile = null;
+      for (var i = 0; i < tileObjects.length; i++){
+        if (!tileObjects[i].used && tileObjects[i].letter === letter){ tile = tileObjects[i]; break; }
+      }
+      if (tile) onTileClick(tile.id);
+    }
+  }
+});
+</script>
+</body>
+</html>
